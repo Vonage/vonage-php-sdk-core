@@ -94,6 +94,38 @@ class DeliveryReceiptTest extends VonageTestCase
     }
 
     /**
+     * @dataProvider optionalFieldProvider
+     */
+    public function testCanCreateWithoutOptionalField(string $field, string $getter): void
+    {
+        $data = $this->getQueryStringFromRequest('dlr-get');
+        unset($data[$field]);
+        $dlr = Factory::createFromArray($data);
+
+        $this->assertNull($dlr->$getter());
+        $this->assertSame($data['messageId'], $dlr->getMessageId());
+        $this->assertSame($data['status'], $dlr->getStatus());
+    }
+
+    public function optionalFieldProvider(): array
+    {
+        return [
+            'price' => ['price', 'getPrice'],
+            'network-code' => ['network-code', 'getNetworkCode'],
+            'scts' => ['scts', 'getScts'],
+            'client-ref' => ['client-ref', 'getClientRef'],
+        ];
+    }
+
+    public function testCanCreateFromRequestWithNullPrice(): void
+    {
+        $request = $this->getServerRequest('dlr-get');
+        $request = $request->withQueryParams(['price' => 'null'] + $request->getQueryParams());
+
+        $this->assertNull(Factory::createFromRequest($request)->getPrice());
+    }
+
+    /**
      * @throws Exception
      */
     public function testThrowsExceptionWithInvalidRequest(): void
