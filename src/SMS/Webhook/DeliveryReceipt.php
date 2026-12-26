@@ -142,7 +142,6 @@ class DeliveryReceipt
         'message-timestamp',
         'messageId',
         'msisdn',
-        'price',
         'status',
         'to'
     ];
@@ -168,12 +167,12 @@ class DeliveryReceipt
     protected $msisdn;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $networkCode;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $price;
 
@@ -219,13 +218,16 @@ class DeliveryReceipt
         $this->messageTimestamp = new DateTimeImmutable($data['message-timestamp']);
         $this->messageId = $data['messageId'];
         $this->msisdn = $data['msisdn'];
-        $this->price = $data['price'];
         $this->status = $data['status'];
         $this->to = $data['to'];
         $this->apiKey = $data['api-key'];
 
         if (isset($data['network-code'])) {
             $this->networkCode = $data['network-code'];
+        }
+
+        if (isset($data['price'])) {
+            $this->price = $data['price'];
         }
 
         if (isset($data['client-ref'])) {
@@ -257,12 +259,12 @@ class DeliveryReceipt
         return $this->msisdn;
     }
 
-    public function getNetworkCode(): string
+    public function getNetworkCode(): ?string
     {
         return $this->networkCode;
     }
 
-    public function getPrice(): string
+    public function getPrice(): ?string
     {
         return $this->price;
     }
